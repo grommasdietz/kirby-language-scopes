@@ -1,28 +1,24 @@
 # Kirby Language Scopes
 
-Sets the languages that a page can be edited in, e.g. only German, or German and English on a site that also has French.
-
-Kirby gives every page all languages of the site. Without its button for the languages, a page still follows the language that the editor chose on another page, and Kirby then locks all fields with `translate: false`.
+Set the languages that a page can be edited in, by its blueprint, on a multi-language [Kirby CMS](https://getkirby.com) site. Kirby gives every page all languages of the site.
 
 ## Requirements
 
-- Kirby 6.0.1 or later, below 7. Checked against Kirby 6.0.2
-- PHP 8.3 or later
+- Kirby 6.0.1 or later in the Kirby 6 series
+- PHP 8.3+
 
 ## Installation
 
-The repository is private for now. Add it to the `composer.json` of the site and require the plugin:
-
 ```bash
-composer config repositories.kirby-language-scopes vcs https://github.com/grommasdietz/kirby-language-scopes
-composer require grommasdietz/kirby-language-scopes:dev-main
+composer require grommasdietz/kirby-language-scopes
 ```
 
----
+> [!TIP]
+> For a manual install, download the **Source code (zip)** archive of a GitHub release and copy it to `site/plugins/kirby-language-scopes`.
 
-## Usage
+## Quickstart
 
-Set `languages` in the blueprint of a page or file:
+Add `languages` to a page blueprint:
 
 ```yaml
 # site/blueprints/pages/note.yml
@@ -30,69 +26,25 @@ title: Note
 languages: default
 ```
 
-| Value                       | The page has                                    |
-| --------------------------- | ----------------------------------------------- |
-| `default`                   | Only the main language                          |
-| `en`, or a list: `[de, en]` | These languages, and always the main one        |
-| `kirby.option("my.option")` | What the query returns, one of the other values |
-| `"*"`, or no option         | All languages of the site, as in Kirby          |
+The page then only has the main language. The Panel opens it in that language, and the language button offers no other. A list such as `[de, en]` allows more, see [usage](docs/usage/index.md).
 
-A file has the languages of its page, unless its own blueprint sets them. Languages that the site does not have are ignored, so a blueprint can be used on several sites.
+### Documentation
 
-The option sets the languages of the page. Within these, `translate: false` still sets which fields can be translated.
+- [Usage](docs/usage/index.md): The `languages` option, the Panel and PHP
+- [Architecture](docs/usage/architecture.md): How the plugin builds on Kirby
 
-The content does not change. With `default`, a page has one file for the main language, such as `note.de.txt`. To add a language later, only change the option.
+All guides, including [contributions](docs/contributions/index.md) and [maintenance](docs/maintenance/index.md), are listed in the [documentation](docs/index.md).
 
 ---
 
-## Behavior
+## Project information
 
-- If the Panel shows a language that the page does not have, the page opens in the main one. This applies to views, drawers, dialogs and saving
-- The Panel keeps the language of the editor. On the next page with this language, it goes on as before
-- The button for the languages only offers those of the page. With one language, it is gone. To hide it in any case, leave `languages` out of the `buttons` of the blueprint
-- Dialogs for new pages always use the main language, on all pages. Kirby stores a new page in it anyway, but would lock the fields with `translate: false`
-- On a site without languages or with only one, nothing changes
+- [Changelog](CHANGELOG.md)
+- [Security policy and reporting](SECURITY.md)
+- [Contributing](CONTRIBUTING.md)
 
 ---
-
-## In PHP
-
-```php
-use GrommasDietz\LanguageScopes\LanguageScope;
-
-LanguageScope::of($page); // such as ['de', 'en'], null for all languages
-```
-
----
-
-## How it works
-
-The Panel sends its language with every request. `LanguageScope` finds the page or file in the path of the request and replaces a language that it does not have with the main one. There is no Panel script.
-
-| Request                            | Place                                                                     |
-| ---------------------------------- | ------------------------------------------------------------------------- |
-| Views, drawers, dialogs, dropdowns | The hooks `panel.route:before` and `panel.route:after`                    |
-| API, such as saving                | The hook `route:before`, in the query or header                           |
-| Button for the languages           | `LanguagesButton` and `LanguagesDropdownController`, which extend Kirby's |
-
----
-
-## Tests
-
-`composer test:checks` runs [tests/scopes.php](tests/scopes.php), which is part of `composer verify`. It creates a temporary site with three languages and checks the values of the option, the views, the button, saving, the stored files and new pages.
-
----
-
-## Limitations
-
-> [!IMPORTANT]
-> Kirby has no option for the language of an API request. The plugin changes the request before Kirby reads it. Test it again after every Kirby update.
-
-- The option is for pages and their files, not for the site and users
-- Subpages do not inherit it. Set it in their blueprints, e.g. with a shared mixin
-- Content in a language that a page no longer has is neither shown nor deleted
-- Only the Panel and its API are affected. The website still has the page in all languages. Templates can use [`LanguageScope::of()`](#in-php)
 
 ## License
 
-[GD Commercial Plugin License](LICENSE.md) © 2026 Grommas Dietz
+[MIT](LICENSE.md) © 2026 Grommas Dietz
