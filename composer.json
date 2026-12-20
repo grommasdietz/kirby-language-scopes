@@ -3,7 +3,7 @@
     "description": "Languages of a page in its blueprint, whatever language the Panel shows",
     "version": "1.0.0",
     "type": "kirby-plugin",
-    "license": "proprietary",
+    "license": "MIT",
     "authors": [
         {
             "name": "Grommas Dietz",
