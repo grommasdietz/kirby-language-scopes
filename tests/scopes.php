@@ -4,9 +4,9 @@ use GrommasDietz\LanguageScopes\LanguageScope;
 use Kirby\Cms\App;
 use Kirby\Filesystem\Dir;
 
-// Runs the plugin with the other plugins of the site
-$base = dirname(__DIR__, 4);
-require $base . '/vendor/autoload.php';
+// Runs the plugin with the plugins it is installed with for development
+require dirname(__DIR__) . '/vendor/autoload.php';
+$plugins = require __DIR__ . '/Support/plugins.php';
 $root = sys_get_temp_dir() . '/language-scopes-' . bin2hex(random_bytes(6));
 
 $check = static function (bool $condition, string $message): void {
@@ -18,13 +18,13 @@ $check = static function (bool $condition, string $message): void {
 $text  = static fn (bool $translate): array => ['type' => 'text', 'translate' => $translate];
 
 // A fresh app for each request. The Panel names its language in the header.
-$boot = static function (array $request = [], string $language = 'en', bool $multilang = true) use ($base, $root, $text): App {
+$boot = static function (array $request = [], string $language = 'en', bool $multilang = true) use ($plugins, $root, $text): App {
     $_SERVER['HTTP_X_LANGUAGE'] = $language;
     $_SERVER['HTTP_X_PANEL']    = 'true';
     $_COOKIE                    = [];
 
     $app = new App([
-        'roots' => ['index' => $root, 'plugins' => $base . '/site/plugins', 'runtime' => $root . '/runtime'],
+        'roots' => ['index' => $root, 'plugins' => $plugins, 'runtime' => $root . '/runtime'],
         // the API does not accept impersonated users
         'api' => ['authentication' => fn (): bool => true],
         'blueprints' => [

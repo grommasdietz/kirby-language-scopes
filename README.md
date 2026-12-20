@@ -1,17 +1,22 @@
-# Language Scopes
+# Kirby Language Scopes
 
 Sets the languages that a page can be edited in, e.g. only German, or German and English on a site that also has French.
 
 Kirby gives every page all languages of the site. Without its button for the languages, a page still follows the language that the editor chose on another page, and Kirby then locks all fields with `translate: false`.
 
-## Classification
-
-- Scope: `project-specific (custom)`
-- Mode: `opt-in`
-
 ## Requirements
 
 - Kirby 6.0.1 or later, below 7. Checked against Kirby 6.0.2
+- PHP 8.3 or later
+
+## Installation
+
+The repository is private for now. Add it to the `composer.json` of the site and require the plugin:
+
+```bash
+composer config repositories.kirby-language-scopes vcs https://github.com/grommasdietz/kirby-language-scopes
+composer require grommasdietz/kirby-language-scopes:dev-main
+```
 
 ---
 
@@ -25,12 +30,12 @@ title: Note
 languages: default
 ```
 
-| Value                         | The page has                                      |
-| ----------------------------- | ------------------------------------------------- |
-| `default`                     | Only the main language                            |
-| `en`, or a list: `[de, en]`   | These languages, and always the main one          |
-| `kirby.option("my.option")`   | What the query returns, one of the other values   |
-| `"*"`, or no option           | All languages of the site, as in Kirby            |
+| Value                       | The page has                                    |
+| --------------------------- | ----------------------------------------------- |
+| `default`                   | Only the main language                          |
+| `en`, or a list: `[de, en]` | These languages, and always the main one        |
+| `kirby.option("my.option")` | What the query returns, one of the other values |
+| `"*"`, or no option         | All languages of the site, as in Kirby          |
 
 A file has the languages of its page, unless its own blueprint sets them. Languages that the site does not have are ignored, so a blueprint can be used on several sites.
 
@@ -64,17 +69,17 @@ LanguageScope::of($page); // such as ['de', 'en'], null for all languages
 
 The Panel sends its language with every request. `LanguageScope` finds the page or file in the path of the request and replaces a language that it does not have with the main one. There is no Panel script.
 
-| Request                              | Place                                                                       |
-| ------------------------------------ | --------------------------------------------------------------------------- |
-| Views, drawers, dialogs, dropdowns   | The hooks `panel.route:before` and `panel.route:after`                      |
-| API, such as saving                  | The hook `route:before`, in the query or header                             |
-| Button for the languages             | `LanguagesButton` and `LanguagesDropdownController`, which extend Kirby's   |
+| Request                            | Place                                                                     |
+| ---------------------------------- | ------------------------------------------------------------------------- |
+| Views, drawers, dialogs, dropdowns | The hooks `panel.route:before` and `panel.route:after`                    |
+| API, such as saving                | The hook `route:before`, in the query or header                           |
+| Button for the languages           | `LanguagesButton` and `LanguagesDropdownController`, which extend Kirby's |
 
 ---
 
 ## Tests
 
-`composer verify:language-scopes` runs [tests/scopes.php](tests/scopes.php), which is part of `composer verify`. It creates a temporary site with three languages and checks the values of the option, the views, the button, saving, the stored files and new pages.
+`composer test:checks` runs [tests/scopes.php](tests/scopes.php), which is part of `composer verify`. It creates a temporary site with three languages and checks the values of the option, the views, the button, saving, the stored files and new pages.
 
 ---
 
@@ -90,4 +95,4 @@ The Panel sends its language with every request. `LanguageScope` finds the page 
 
 ## License
 
-[GD Proprietary License](LICENSE.md) © 2026 Grommas Dietz
+[GD Commercial Plugin License](LICENSE.md) © 2026 Grommas Dietz
