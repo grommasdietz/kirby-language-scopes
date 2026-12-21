@@ -1,6 +1,6 @@
 # Kirby Language Scopes
 
-Narrow the languages of a page on a multi-language [Kirby CMS](https://getkirby.com) site. Its blueprint picks them from the languages of the site, and the Panel edits the page and its files only in these.
+Narrow the languages of a page on a multi-language [Kirby CMS](https://getkirby.com) site. Its blueprint picks them from the languages of the site, and the Panel edits the page, its subpages and files only in these.
 
 ## Requirements
 
@@ -28,11 +28,11 @@ languages:
   - en
 ```
 
-On a site with German, English and French, a note then has no French. The Panel opens it in one of its languages, and the language button offers no other. `languages: default` keeps only the main language, see [usage](docs/usage/index.md).
+On a site with German, English and French, a note then has no French. The Panel opens it in one of its languages, and the language button offers no other. Its subpages and files follow, unless their own blueprint sets `languages`. `languages: default` keeps only the main language, see [usage](docs/usage/index.md).
 
 ### Documentation
 
-- [Usage](docs/usage/index.md): The `languages` option, the Panel and PHP
+- [Usage](docs/usage/index.md): The `languages` option, subpages, the Panel and PHP
 - [Architecture](docs/usage/architecture.md): How the plugin builds on Kirby
 
 All guides, including [contributions](docs/contributions/index.md) and [maintenance](docs/maintenance/index.md), are listed in the [documentation](docs/index.md).

@@ -16,12 +16,13 @@ title: Note
 languages: default
 ```
 
-| Value                       | The page has                                    |
-| --------------------------- | ----------------------------------------------- |
-| `default`                   | Only the main language                          |
-| `en`, or a list of codes    | These languages, and always the main one        |
-| `kirby.option("my.option")` | What the query returns, one of the other values |
-| `"*"`, or no option         | All languages of the site, as in Kirby          |
+| Value                       | The page has                                                 |
+| --------------------------- | ------------------------------------------------------------ |
+| `default`                   | Only the main language                                       |
+| `en`, or a list of codes    | These languages, and always the main one                     |
+| `kirby.option("my.option")` | What the query returns, one of the other values              |
+| `"*"`                       | All languages of the site, also below a page with fewer      |
+| No option                   | Those of the nearest page above it, or else all, as in Kirby |
 
 A list has one code per line, as other lists in blueprints:
 
@@ -33,7 +34,19 @@ languages:
 
 `languages: [de, en]` is the same list in one line.
 
-A file has the languages of its page, unless its own blueprint sets them. Languages that the site does not have are ignored, so a blueprint can be used on several sites.
+Languages that the site does not have are ignored, so a blueprint can be used on several sites.
+
+### Subpages and files
+
+A page or file without the option has the languages of the nearest page above it that sets them. Set it once on the page of a section, and its subpages and files follow:
+
+```yaml
+# site/blueprints/pages/journal.yml
+title: Journal
+languages: default
+```
+
+A subpage that sets the option replaces them, so it can have fewer or more languages than the page above it. `"*"` gives it all languages of the site again, and its own subpages follow it.
 
 The option sets the languages of the page. Within these, `translate: false` still sets which fields can be translated.
 
@@ -67,7 +80,6 @@ LanguageScope::of($page); // such as ['de', 'en'], null for all languages
 > Kirby has no option for the language of an API request. The plugin changes the request before Kirby reads it. Test it again after every Kirby update.
 
 - The option is for pages and their files, not for the site and users
-- Subpages do not inherit it. Set it in their blueprints, e.g. with a shared mixin
 - Content in a language that a page no longer has is neither shown nor deleted
 - Only the Panel and its API are affected. The website still has the page in all languages. Templates can use [`LanguageScope::of()`](#in-php)
 

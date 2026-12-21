@@ -37,6 +37,7 @@ $boot = static function (array $request = [], string $language = 'en', bool $mul
             'pages/pair'   => ['languages' => ['en', 'de', 'it'], 'fields' => ['name' => $text(true)]],
             'pages/query'  => ['languages' => 'kirby.option("scope")'],
             'pages/whole'  => ['fields' => ['name' => $text(false), 'text' => $text(true)]],
+            'pages/all'    => ['languages' => '*'],
             'files/scan'   => ['fields' => ['note' => $text(true)]],
             'files/photo'  => ['languages' => '*', 'fields' => ['alt' => $text(true)]],
         ],
@@ -113,6 +114,14 @@ try {
         $site->findPageOrDraft('record')->createFile(['source' => $root . '/' . $name . '.csv', 'filename' => $name . '.csv', 'template' => $name]);
     }
 
+    // subpages of `record`, which only has the main language
+    $record = $site->findPageOrDraft('record');
+    $child  = $record->createChild(['slug' => 'child', 'template' => 'whole', 'content' => ['title' => 'child']]);
+    $child->createChild(['slug' => 'grandchild', 'template' => 'whole', 'content' => ['title' => 'grandchild']]);
+    $child->createFile(['source' => $root . '/scan.csv', 'filename' => 'scan.csv', 'template' => 'scan']);
+    $record->createChild(['slug' => 'wider', 'template' => 'pair', 'content' => ['title' => 'wider']]);
+    $record->createChild(['slug' => 'every', 'template' => 'all', 'content' => ['title' => 'every']]);
+
     // ## Scope
     $app   = $boot();
     $scope = static fn (string $page): array|null => LanguageScope::of($app->page($page));
@@ -122,6 +131,10 @@ try {
     $check($scope('whole') === null && LanguageScope::of($app->site()) === null, 'Without the option, a page must have all languages');
     $check(LanguageScope::of($app->page('record')->file('scan.csv')) === ['de'], 'A file must have the languages of its page');
     $check(LanguageScope::of($app->page('record')->file('photo.csv')) === null, 'The blueprint of a file must come first');
+    $check($scope('record/child') === ['de'] && $scope('record/child/grandchild') === ['de'], 'A subpage without the option must have the languages of the nearest page above it');
+    $check($scope('record/wider') === ['de', 'en'], 'A subpage with the option must be able to widen the languages');
+    $check($scope('record/every') === null, '`*` must give a subpage all languages again');
+    $check(LanguageScope::of($app->page('record/child')->file('scan.csv')) === ['de'], 'A file must take the languages of the pages above its page');
     $check(LanguageScope::of($boot(multilang: false)->page('record')) === null, 'A site without languages must not change');
 
     // ## Panel
@@ -169,4 +182,4 @@ try {
     Dir::remove($root);
 }
 
-echo "Language scopes: blueprints, Panel, button, API, files and new pages passed.\n";
+echo "Language scopes: blueprints, inheritance, Panel, button, API, files and new pages passed.\n";

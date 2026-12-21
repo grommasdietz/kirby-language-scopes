@@ -33,12 +33,7 @@ final class LanguageScope
     {
         $kirby = $model->kirby();
         $main  = $kirby->multilang() === true ? $kirby->defaultLanguage()?->code() : null;
-        $scope = self::definition($model);
-
-        // a file belongs to its page
-        if ($scope === [] && $model instanceof File) {
-            $scope = self::definition($model->parent());
-        }
+        $scope = self::inherited($model);
 
         if ($main === null || $scope === [] || in_array('*', $scope, true) === true) {
             return null;
@@ -125,6 +120,21 @@ final class LanguageScope
     private static function createsModel(string $path): bool
     {
         return preg_match('#^dialogs/(?:.+/)?create$#', $path) === 1;
+    }
+
+    /**
+     * The definition of the model, or else that of its page and the pages
+     * above it. The nearest one wins, so a subpage can narrow or widen
+     * the languages of the pages above it.
+     *
+     * @return list<string>
+     */
+    private static function inherited(ModelWithContent $model): array
+    {
+        $scope  = self::definition($model);
+        $parent = $model instanceof File || $model instanceof Page ? $model->parent() : null;
+
+        return $scope === [] && $parent instanceof Page ? self::inherited($parent) : $scope;
     }
 
     /**
