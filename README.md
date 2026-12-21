@@ -1,6 +1,6 @@
 # Kirby Language Scopes
 
-Set the languages that a page can be edited in, by its blueprint, on a multi-language [Kirby CMS](https://getkirby.com) site. Kirby gives every page all languages of the site.
+Narrow the languages of a page on a multi-language [Kirby CMS](https://getkirby.com) site. Its blueprint picks them from the languages of the site, and the Panel edits the page and its files only in these.
 
 ## Requirements
 
@@ -23,10 +23,12 @@ Add `languages` to a page blueprint:
 ```yaml
 # site/blueprints/pages/note.yml
 title: Note
-languages: default
+languages:
+  - de
+  - en
 ```
 
-The page then only has the main language. The Panel opens it in that language, and the language button offers no other. A list such as `[de, en]` allows more, see [usage](docs/usage/index.md).
+On a site with German, English and French, a note then has no French. The Panel opens it in one of its languages, and the language button offers no other. `languages: default` keeps only the main language, see [usage](docs/usage/index.md).
 
 ### Documentation
 

@@ -1,8 +1,8 @@
 # Usage
 
-Sets the languages that a page can be edited in, e.g. only German, or German and English on a site that also has French.
+Narrows the languages of a page to some of those of the site, e.g. only German, or German and English on a site that also has French.
 
-Kirby gives every page all languages of the site. Without its button for the languages, a page still follows the language that the editor chose on another page, and Kirby then locks all fields with `translate: false`.
+In Kirby, every page has all languages of the site. Leaving out its button for the languages is not enough: the page still opens in the language that the editor chose on another page, and Kirby then locks all fields with `translate: false`.
 
 ---
 
@@ -19,9 +19,19 @@ languages: default
 | Value                       | The page has                                    |
 | --------------------------- | ----------------------------------------------- |
 | `default`                   | Only the main language                          |
-| `en`, or a list: `[de, en]` | These languages, and always the main one        |
+| `en`, or a list of codes    | These languages, and always the main one        |
 | `kirby.option("my.option")` | What the query returns, one of the other values |
 | `"*"`, or no option         | All languages of the site, as in Kirby          |
+
+A list has one code per line, as other lists in blueprints:
+
+```yaml
+languages:
+  - de
+  - en
+```
+
+`languages: [de, en]` is the same list in one line.
 
 A file has the languages of its page, unless its own blueprint sets them. Languages that the site does not have are ignored, so a blueprint can be used on several sites.
 
